@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, Riddddhhhhh!</title>
+<meta name="claude:search" content="An interactive birthday celebration page. Type a name to personalize the greeting, blow out the candles on an animated cake to trigger a confetti burst, and tap to reveal random birthday wishes. Colorful, playful, and works as a shareable e-card or party greeting.">
+<style>
+:root{--bg:#fff7ee;--bg2:#ffe3ef;--ink:#3a1f3d;--soft:#7a5a7d;--card:#ffffff;--pink:#ff4f8b;--gold:#ffb703;--teal:#14b8a6;--violet:#7c3aed;--shadow:0 10px 30px rgba(124,58,237,.15);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1026;--bg2:#2d1238;--ink:#fff1f7;--soft:#c9a9d1;--card:#2a1838;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1026;--bg2:#2d1238;--ink:#fff1f7;--soft:#c9a9d1;--card:#2a1838;--shadow:0 10px 30px rgba(0,0,0,.4);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg),var(--bg2));min-height:100vh;overflow-x:hidden}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.bal{position:fixed;bottom:-120px;width:48px;height:60px;border-radius:50% 50% 48% 48%;opacity:.8;animation:rise linear infinite;z-index:0}
+.bal::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:50px;background:var(--soft)}
+@keyframes rise{to{transform:translateY(-120vh) rotate(8deg)}}
+main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:32px 20px 48px;text-align:center}
+.eyebrow{letter-spacing:.3em;text-transform:uppercase;font-size:.8rem;color:var(--soft)}
+h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(2.6rem,10vw,5.5rem);line-height:1.05;margin:.2em 0;background:linear-gradient(90deg,var(--pink),var(--gold),var(--teal),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:200% center}}
+.name-in{margin:12px auto 0;display:inline-flex;gap:8px;align-items:center;background:var(--card);padding:8px 14px;border-radius:999px;box-shadow:var(--shadow)}
+.name-in input{border:0;background:transparent;color:var(--ink);font-size:1rem;width:11em;outline:none}
+.cake-wrap{margin:28px auto 8px;max-width:340px}
+.flame{transform-origin:50% 100%;animation:flick .35s ease-in-out infinite alternate}
+.flame.off{opacity:0;transition:opacity .4s}
+@keyframes flick{from{transform:scale(1) rotate(-3deg)}to{transform:scale(1.15,.9) rotate(3deg)}}
+.smoke{opacity:0}.smoke.on{animation:smoke 1.6s ease-out}
+@keyframes smoke{0%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(-30px)}}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:14px 26px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:var(--shadow);transition:transform .15s}
+button:hover{transform:translateY(-2px) scale(1.03)}button:active{transform:scale(.97)}
+button.alt{background:linear-gradient(135deg,var(--teal),#0ea5e9)}
+.msg{min-height:1.6em;margin:16px 0 0;color:var(--soft);font-size:1.1rem}
+h2{font-family:Georgia,serif;font-size:2rem;margin:56px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:22px;box-shadow:var(--shadow);text-align:left;transition:transform .2s}
+.card:hover{transform:translateY(-4px) rotate(-1deg)}
+.card .em{font-size:2rem}.card h3{margin:.4em 0 .2em}.card p{margin:0;color:var(--soft);line-height:1.5}
+.wish{background:var(--card);border-radius:24px;padding:28px 22px;box-shadow:var(--shadow);max-width:560px;margin:0 auto 18px;font-family:Georgia,serif;font-size:1.35rem;font-style:italic;min-height:5.5em;display:flex;align-items:center;justify-content:center}
+.age{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--soft)}
+.age input{width:5em;padding:8px 10px;border-radius:12px;border:2px solid var(--pink);background:var(--card);color:var(--ink);font-size:1rem;text-align:center}
+footer{margin-top:56px;color:var(--soft);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){.bal,.flame,h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<main>
+  <div class="eyebrow">Today is a very special day</div>
+  <h1>Happy Birthday, <span id="who">Riddddhhhhh</span>!</h1>
+  <label class="name-in">✏️ <input id="name" placeholder="Type a name…" value="Riddddhhhhh" maxlength="24" aria-label="Birthday person’s name"></label>
+
+  <div class="cake-wrap" aria-label="Birthday cake">
+    <svg viewBox="0 0 340 300" width="100%" role="img" aria-label="A cake with three candles">
+      <ellipse cx="170" cy="278" rx="150" ry="14" fill="rgba(0,0,0,.15)"/>
+      <rect x="40" y="190" width="260" height="84" rx="14" fill="#8b4a2b"/>
+      <rect x="40" y="190" width="260" height="22" rx="11" fill="#ff7eb3"/>
+      <path d="M40 200q22 30 44 0t44 0 44 0 44 0 44 0 40 0v-8H40z" fill="#fff"/>
+      <rect x="70" y="130" width="200" height="64" rx="12" fill="#ffb4a2"/>
+      <rect x="70" y="130" width="200" height="20" rx="10" fill="#fff"/>
+      <circle cx="100" cy="230" r="6" fill="#ffd166"/><circle cx="170" cy="245" r="6" fill="#06d6a0"/><circle cx="240" cy="230" r="6" fill="#4cc9f0"/>
+      <circle cx="105" cy="170" r="5" fill="#ff4f8b"/><circle cx="170" cy="165" r="5" fill="#7c3aed"/><circle cx="235" cy="170" r="5" fill="#14b8a6"/>
+      <g id="candles">
+        <rect x="116" y="92" width="12" height="40" rx="3" fill="#4cc9f0"/><rect x="164" y="82" width="12" height="50" rx="3" fill="#ffd166"/><rect x="212" y="92" width="12" height="40" rx="3" fill="#ff4f8b"/>
+        <path class="flame" d="M122 68c-9 10-9 18 0 22 9-4 9-12 0-22z" fill="#ffb703"/>
+        <path class="flame" d="M170 58c-9 10-9 18 0 22 9-4 9-12 0-22z" fill="#ffb703"/>
+        <path class="flame" d="M218 68c-9 10-9 18 0 22 9-4 9-12 0-22z" fill="#ffb703"/>
+        <g class="smoke" id="smoke" stroke="#999" fill="none" stroke-width="3" stroke-linecap="round"><path d="M122 80q-6-10 0-18"/><path d="M170 70q-6-10 0-18"/><path d="M218 80q-6-10 0-18"/></g>
+      </g>
+    </svg>
+  </div>
+  <button id="blow">🎂 Blow out the candles</button>
+  <p class="msg" id="msg">Make a wish first…</p>
+
+  <h2>Birthday Magic ✨</h2>
+  <div class="wish" id="wish">Tap the button for a birthday wish!</div>
+  <button class="alt" id="wishBtn">🎁 Open a wish</button>
+  <button id="boom" style="margin-left:6px">🎉 Party time!</button>
+
+  <h2>Today’s Agenda</h2>
+  <div class="grid">
+    <div class="card"><div class="em">🍰</div><h3>Eat cake</h3><p>Seconds are not just allowed, they’re encouraged.</p></div>
+    <div class="card"><div class="em">🎶</div><h3>Dance badly</h3><p>Nobody is judging. Everybody is dancing badly with you.</p></div>
+    <div class="card"><div class="em">🎈</div><h3>Do nothing else</h3><p>Your only job today is to be celebrated.</p></div>
+  </div>
+
+  <h2>Fun with Numbers</h2>
+  <div class="age"><label for="age">How old are you turning?</label><input id="age" type="number" min="1" max="120" value="25"></div>
+  <p class="msg" id="facts"></p>
+
+  <footer>Made with 💖 and a lot of confetti.</footer>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var cv=$("fx"),cx=cv.getContext("2d"),parts=[],running=false;
+  function size(){cv.width=innerWidth;cv.height=innerHeight}
+  size();addEventListener("resize",size);
+  var cols=["#ff4f8b","#ffb703","#14b8a6","#7c3aed","#4cc9f0","#ff7eb3"];
+  function burst(n,x,y){
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2,s=4+Math.random()*9;
+      parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-6,w:6+Math.random()*6,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],life:140+Math.random()*60});
+    }
+    if(!running){running=true;requestAnimationFrame(tick)}
+  }
+  function tick(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(function(p){return p.life>0&&p.y<cv.height+20});
+    parts.forEach(function(p){
+      p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;
+      cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.life/40);cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore();
+    });
+    if(parts.length)requestAnimationFrame(tick);else running=false;
+  }
+  function rain(){for(var i=0;i<6;i++)setTimeout(function(){burst(40,Math.random()*innerWidth,innerHeight*.25)},i*220)}
+
+  // balloons
+  for(var i=0;i<9;i++){
+    var b=document.createElement("div");b.className="bal";
+    b.style.left=(Math.random()*95)+"vw";b.style.background=cols[i%cols.length];
+    b.style.animationDuration=(14+Math.random()*14)+"s";b.style.animationDelay=(-Math.random()*20)+"s";
+    document.body.appendChild(b);
+  }
+
+  // name
+  var nm=$("name"),who=$("who");
+  nm.addEventListener("input",function(){who.textContent=nm.value.trim()||"Riddddhhhhh"});
+
+  // candles
+  var lit=true,blow=$("blow"),flames=document.querySelectorAll(".flame"),smoke=$("smoke");
+  blow.addEventListener("click",function(){
+    if(lit){
+      lit=false;flames.forEach(function(f){f.classList.add("off")});
+      smoke.classList.remove("on");void smoke.getBoundingClientRect();smoke.classList.add("on");
+      $("msg").textContent="Your wish is on its way. 🌟";blow.textContent="🔥 Light them again";
+      burst(160,innerWidth/2,innerHeight/2);rain();
+    }else{
+      lit=true;flames.forEach(function(f){f.classList.remove("off")});
+      $("msg").textContent="Make another wish…";blow.textContent="🎂 Blow out the candles";
+    }
+  });
+
+  // wishes
+  var wishes=[
+    "May your year be as sweet as the biggest slice of cake.",
+    "Another year older, another year more wonderful.",
+    "Wishing you laughter that hurts your cheeks and joy that fills your whole day.",
+    "May every candle on your cake be a wish that comes true.",
+    "You make the world brighter just by being in it. Happy birthday!",
+    "Here’s to adventures, good friends, and zero responsibilities today.",
+    "Age is just a number. Yours is a very fabulous one.",
+    "May this year bring you everything you’ve been quietly hoping for."
+  ],wi=-1;
+  $("wishBtn").addEventListener("click",function(){
+    var n;do{n=Math.floor(Math.random()*wishes.length)}while(n===wi);wi=n;
+    $("wish").textContent=wishes[n];
+    var r=$("wishBtn").getBoundingClientRect();burst(50,r.left+r.width/2,r.top);
+  });
+  $("boom").addEventListener("click",function(){rain();burst(120,innerWidth/2,innerHeight*.6)});
+
+  // number facts
+  function facts(){
+    var a=parseInt($("age").value,10);
+    if(!a||a<1){$("facts").textContent="";return}
+    var d=a*365+Math.floor(a/4);
+    $("facts").textContent="That’s about "+d.toLocaleString()+" days, "+(d*24).toLocaleString()+" hours, and roughly "+(a*12).toLocaleString()+" full moons of being awesome.";
+  }
+  $("age").addEventListener("input",facts);facts();
+
+  setTimeout(function(){burst(100,innerWidth/2,innerHeight*.35)},500);
+})();
+</script>
+</body>
+</html>
